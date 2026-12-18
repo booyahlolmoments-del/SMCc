@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#060a14" />
+<title>SMC / ICT Multi-AI Council — Educational Chart Analyzer</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root {
+    --bg: #060a14;
+    --bg-card: #0c1324;
+    --bg-elev: #111b33;
+    --border: #1b2a4a;
+    --border-bright: #2a4070;
+    --text: #f8fafc;
+    --muted: #8fa3c4;
+    --dim: #5c7094;
+    --blue: #3b82f6;
+    --cyan: #22d3ee;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.12);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.12);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.12);
+    --purple: #a855f7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(6, 10, 20, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .edu-tag {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--amber);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .icon-btn:active { transform: scale(0.97); }
+  .icon-btn.active { border-color: var(--cyan); color: var(--cyan); }
+
+  /* Main Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 12px 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Kill Zone Clock Strip */
+  .kz-strip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kz-left { display: flex; flex-direction: column; gap: 2px; }
+  .kz-status {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+  .pill-cyan { background: rgba(34,211,238,0.12); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35); }
+  .pill-blue { background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+  .pill-dim { background: rgba(148,163,184,0.1); color: var(--muted); border: 1px solid var(--border); }
+
+  .clocks {
+    display: flex;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .clocks b { color: var(--text); font-weight: 700; }
+
+  /* 3 Asset Selector Cards */
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .asset-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .asset-card:active { transform: scale(0.98); }
+  .asset-card.selected {
+    background: var(--bg-elev);
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+  }
+  .asset-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .asset-sym { font-size: 13px; font-weight: 800; color: var(--text); }
+  .asset-sub { font-size: 10px; color: var(--dim); font-weight: 600; }
+  .asset-price { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .asset-chg { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+
+  /* Mode & Action Bar */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .mode-switch {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    flex: 1;
+    min-width: 210px;
+  }
+  .mode-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--bg-elev);
+    color: var(--cyan);
+    box-shadow: inset 0 0 0 1px var(--border-bright);
+  }
+  .analyze-btn {
+    flex: 1;
+    min-width: 180px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  .analyze-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .analyze-btn:active { transform: scale(0.98); }
+
+  /* Chart Card */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tf-group {
+    display: flex;
+    gap: 4px;
+  }
+  .tf-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tf-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .overlay-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 12px;
+    background: rgba(6, 10, 20, 0.55);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .ov-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+  }
+  .ov-chip.on {
+    border-color: var(--border-bright);
+    color: var(--text);
+    background: var(--bg-elev);
+  }
+  .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+  #chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: #060a14;
+  }
+  #chart-container {
+    width: 100%;
+    height: 100%;
+  }
+  .chart-legend {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    background: rgba(6, 10, 20, 0.72);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(27,42,74,0.8);
+  }
+
+  /* Final Verdict Banner */
+  .verdict-box {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .verdict-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .signal-badge {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sig-buy { background: var(--green-bg); color: var(--green); border: 1.5px solid var(--green); }
+  .sig-sell { background: var(--red-bg); color: var(--red); border: 1.5px solid var(--red); }
+  .sig-wait { background: var(--amber-bg); color: var(--amber); border: 1.5px solid var(--amber); }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .levels-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .lvl-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .lvl-label { font-size: 10px; color: var(--dim); font-weight: 700; text-transform: uppercase; }
+  .lvl-val { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .lvl-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  /* AI Council Grid */
+  .council-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+  .ai-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ai-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ai-name { font-size: 12px; font-weight: 800; }
+  .ai-meta { font-size: 10px; color: var(--dim); }
+  .ai-reason { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* Top-Down 4-Pillar Grid */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  @media (max-width: 640px) {
+    .pillar-grid { grid-template-columns: 1fr; }
+  }
+  .pillar-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pillar-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px dashed rgba(27,42,74,0.6);
+    padding-bottom: 3px;
+  }
+  .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .kv-k { color: var(--muted); }
+  .kv-v { color: var(--text); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Checklist / Narrative */
+  .narrative-box {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .b-item {
+    background: var(--bg);
+    border-left: 3px solid var(--blue);
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+  }
+  .b-item b { color: var(--cyan); }
+
+  /* Tabs inside Analysis */
+  .sub-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: rgba(6,10,20,0.5);
+    overflow-x: auto;
+  }
+  .sub-tab {
+    padding: 9px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+  }
+  .sub-tab.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Modal (API Keys & Settings) */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 16, 0.82);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .field input, .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--cyan); }
+  .hint { font-size: 11px; color: var(--dim); line-height: 1.4; }
+  .save-btn {
+    background: var(--green);
+    color: #032016;
+    font-weight: 800;
+    border: none;
+    padding: 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  /* Loader spinner */
+  .spinner {
+    width: 15px; height: 15px;
+    border: 2px solid rgba(255,255,255,0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--dim);
+    padding: 6px 10px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-title"><span class="dot"></span> TRUE SMC / ICT AI COUNCIL</div>
+    <div class="edu-tag">For Educational Purpose Only &bull; 11-Lecture Logic</div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnRefresh" title="Refresh Live Market Data">&#x21bb; Live</button>
+    <button class="icon-btn" id="btnSettings">&#x2699; AI Keys (<span id="keyCount">0</span>)</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Live Kill Zone & NY/IST Clock Strip -->
+  <section class="kz-strip">
+    <div class="kz-left">
+      <div class="kz-status">
+        <span id="kzBadge" class="pill pill-dim">CHECKING</span>
+        <span id="kzName">Loading Session...</span>
+      </div>
+      <div style="font-size:11px; color:var(--muted);" id="kzHint">NY Kill Zones (UTC-5/DST): Asian 20-00 | London 02-05 | NY 07-12 | CBDR 14-20</div>
+    </div>
+    <div class="clocks">
+      <div>NY: <b id="clockNY">--:--:--</b></div>
+      <div>IST: <b id="clockIST">--:--:--</b></div>
+    </div>
+  </section>
+
+  <!-- Strictly 3 Assets: GOLD, BITCOIN, LINKUSD -->
+  <section class="asset-grid" id="assetGrid">
+    <div class="asset-card selected" data-asset="GOLD">
+      <div class="asset-top">
+        <span class="asset-sym">GOLD</span>
+        <span class="asset-sub">XAUUSD</span>
+      </div>
+      <div class="asset-price" id="price-GOLD">---</div>
+      <div class="asset-chg" id="chg-GOLD">--%</div>
+    </div>
+    <div class="asset-card" data-asset="BTC">
+      <div class="asset-top">
+        <span class="asset-sym">BITCOIN</span>
+        <span class="asset-sub">BTCUSD</span>
+      </div>
+      <div class="asset-price" id="price-BTC">---</div>
+      <div class="asset-chg" id="chg-BTC">--%</div>
+    </div>
+    <div class="asset-card" data-asset="LINK">
+      <div class="asset-top">
+        <span class="asset-sym">LINKUSD</span>
+        <span class="asset-sub">CHAINLINK</span>
+      </div>
+      <div class="asset-price" id="price-LINK">---</div>
+      <div class="asset-chg" id="chg-LINK">--%</div>
+    </div>
+  </section>
+
+  <!-- Mode Switch + Find Trade CTA -->
+  <section class="action-bar">
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="BOTH">Kill Zone + Normal SMC</button>
+      <button class="mode-btn" data-mode="KZ_STRICT">Strict Kill Zone Only</button>
+    </div>
+    <button class="analyze-btn" id="btnAnalyze">
+      <span id="analyzeText">&#x26A1; FIND TRADE SETUP (GOLD)</span>
+    </button>
+  </section>
+
+  <!-- Live Candlestick Chart with Entry / SL / TP & SMC Overlays -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">
+        <span id="chartSymbolLabel">GOLD (XAUUSD / PAXG)</span>
+        <span class="pill pill-blue" id="chartTfBadge">15m</span>
+      </div>
+      <div class="tf-group" id="tfGroup">
+        <button class="tf-btn" data-tf="1d">1D</button>
+        <button class="tf-btn" data-tf="4h">4H</button>
+        <button class="tf-btn" data-tf="1h">1H</button>
+        <button class="tf-btn active" data-tf="15m">15m</button>
+        <button class="tf-btn" data-tf="5m">5m</button>
+      </div>
+    </div>
+    <div class="overlay-toggles">
+      <div class="ov-chip on" data-ov="setup"><span class="swatch" style="background:#22d3ee"></span>Entry/SL/TP</div>
+      <div class="ov-chip on" data-ov="poi"><span class="swatch" style="background:#a855f7"></span>OB / FVG POI</div>
+      <div class="ov-chip on" data-ov="liq"><span class="swatch" style="background:#f59e0b"></span>PDH/PDL &amp; Asian</div>
+      <div class="ov-chip on" data-ov="cbdr"><span class="swatch" style="background:#ec4899"></span>CBDR / OTE</div>
+    </div>
+    <div id="chart-wrap">
+      <div class="chart-legend" id="chartLegend">Tap "FIND TRADE SETUP" to plot Entry, SL, TP &amp; SMC Levels</div>
+      <div id="chart-container"></div>
+    </div>
+  </section>
+
+  <!-- Unified No-Conflict Verdict Card -->
+  <section class="card" id="verdictCard">
+    <div class="card-head">
+      <div class="card-title">Unified AI Council Consensus (Anti-Conflict Arbiter)</div>
+      <span class="pill pill-dim" id="consensusBadge">READY</span>
+    </div>
+    <div class="verdict-box">
+      <div class="verdict-top">
+        <div class="signal-badge sig-wait" id="signalBadge">WAIT &bull; TAP ANALYZE</div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; font-weight:700;" id="strategyLabel">Top-Down Fractal SMC + Kill Zone</div>
+          <div style="font-size:11px; color:var(--muted);" id="agreementLabel">All AIs share 100% identical 11-lecture rulebook</div>
+        </div>
+      </div>
+
+      <div class="levels-grid">
+        <div class="lvl-box">
+          <div class="lvl-label">Entry Zone</div>
+          <div class="lvl-val" style="color:var(--cyan)" id="lvlEntry">--</div>
+          <div class="lvl-sub" id="lvlEntryType">POI / OTE</div>
+        </div>
+        <div class="lvl-box">
+          <div class="lvl-label">Stop Loss (SL)</div>
+          <div class="lvl-val" style="color:var(--red)" id="lvlSL">--</div>
+          <div class="lvl-sub" id="lvlSLSub">Beyond OB/ITL</div>
+        </div>
+        <div class="lvl-box">
+          <div class="lvl-label">TP 1 (Internal)</div>
+          <div class="lvl-val" style="color:var(--green)" id="lvlTP1">--</div>
+          <div class="lvl-sub" id="lvlRR1">R:R --</div>
+        </div>
+        <div class="lvl-box">
+          <div class="lvl-label">TP 2 (ERL/BOS)</div>
+          <div class="lvl-val" style="color:var(--green)" id="lvlTP2">--</div>
+          <div class="lvl-sub" id="lvlRR2">R:R --</div>
+        </div>
+        <div class="lvl-box">
+          <div class="lvl-label">TP 3 (HTF DOL)</div>
+          <div class="lvl-val" style="color:var(--green)" id="lvlTP3">--</div>
+          <div class="lvl-sub" id="lvlRR3">R:R --</div>
+        </div>
+      </div>
+
+      <div id="verdictSummary" style="font-size:12px; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:10px;">
+        Select <b>GOLD</b>, <b>BITCOIN</b>, or <b>LINKUSD</b> above and tap <b>FIND TRADE SETUP</b>. The engine fetches live 1W, 1D, 4H, 1H, 15m, and 5m market structure, applies all 11 SMC/ICT lectures, runs your configured AI models equally without conflict, and plots exact Entry, SL, and TP on the chart.
+      </div>
+    </div>
+  </section>
+
+  <!-- Detailed Multi-Tab Breakdown -->
+  <section class="card">
+    <div class="sub-tabs" id="subTabs">
+      <button class="sub-tab active" data-tab="council">AI Council Votes</button>
+      <button class="sub-tab" data-tab="pillars">4 Pillars (Top-Down)</button>
+      <button class="sub-tab" data-tab="kz">Kill Zone / CBDR / OTE</button>
+      <button class="sub-tab" data-tab="narrative">3 B's Narrative &amp; Blocks</button>
+    </div>
+
+    <!-- Tab 1: Equal-Weight AI Council -->
+    <div class="tab-pane active" id="tab-council">
+      <div class="council-grid" id="councilGrid">
+        <div class="ai-card">
+          <div class="ai-card-head"><span class="ai-name">Gemini</span><span class="pill pill-dim">STANDBY</span></div>
+          <div class="ai-reason">Add Gemini API key in Settings (or use Built-in SMC Quant Council immediately).</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-head"><span class="ai-name">Claude</span><span class="pill pill-dim">STANDBY</span></div>
+          <div class="ai-reason">Add Claude API key in Settings. Equal weight vote with zero conflict rule.</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-head"><span class="ai-name">ChatGPT</span><span class="pill pill-dim">STANDBY</span></div>
+          <div class="ai-reason">Add OpenAI API key in Settings. Evaluates exact same 11-lecture telemetry.</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-head"><span class="ai-name">DeepSeek</span><span class="pill pill-dim">STANDBY</span></div>
+          <div class="ai-reason">Add DeepSeek API key in Settings. Equal load balancing &amp; strict JSON schema.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: 4 Pillars Top-Down -->
+    <div class="tab-pane" id="tab-pillars">
+      <div class="pillar-grid" id="pillarGrid">
+        <div class="pillar-box">
+          <div class="pillar-title">1. Fractal Alignment (L2 &amp; L11) <span id="p1Score" class="pill pill-dim">--</span></div>
+          <div class="kv-list" id="p1List"><div class="kv-row"><span class="kv-k">Status</span><span class="kv-v">Run Analysis</span></div></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-title">2. Bias &amp; Dealing Range (L9) <span id="p2Score" class="pill pill-dim">--</span></div>
+          <div class="kv-list" id="p2List"><div class="kv-row"><span class="kv-k">Status</span><span class="kv-v">Run Analysis</span></div></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-title">3. Structure ITH/ITL &amp; BOS/IDM (L3, L8) <span id="p3Score" class="pill pill-dim">--</span></div>
+          <div class="kv-list" id="p3List"><div class="kv-row"><span class="kv-k">Status</span><span class="kv-v">Run Analysis</span></div></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-title">4. Liquidity ERL/IRL &amp; POI (L4-L7) <span id="p4Score" class="pill pill-dim">--</span></div>
+          <div class="kv-list" id="p4List"><div class="kv-row"><span class="kv-k">Status</span><span class="kv-v">Run Analysis</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Kill Zones, Asian 3:30-8:00, CBDR, OTE -->
+    <div class="tab-pane" id="tab-kz">
+      <div class="pillar-grid" id="kzGrid">
+        <div class="pillar-box">
+          <div class="pillar-title">Kill Zone &amp; Asian 3:30-8:00 NY (L10)</div>
+          <div class="kv-list" id="kzList"><div class="kv-row"><span class="kv-k">Status</span><span class="kv-v">Run Analysis</span></div></div>
+        </div>
+        <div class="pillar-box">
+          <div class="pillar-title">CBDR (14:00-20:00 NY) &amp; OTE Fib (L10)</div>
+          <div class="kv-list" id="cbdrList"><div class="kv-row"><span class="kv-k">Status</span><span class="kv-v">Run Analysis</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: 3 B's Narrative & Block Types -->
+    <div class="tab-pane" id="tab-narrative">
+      <div class="narrative-box" id="narrativeBox">
+        <div class="b-item"><b>B1 (Recent Action &amp; Framework):</b> Run analysis to evaluate what market just swept/rebalanced.</div>
+        <div class="b-item"><b>B2 (Next Draw on Liquidity):</b> Run analysis to identify opposing ERL / HTF POI target.</div>
+        <div class="b-item"><b>B3 (Dealing Range Zone):</b> Run analysis to verify Premium (&gt;0.5) vs Discount (&lt;0.5).</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    Educational Market Structure Tool Only &bull; Not Financial Advice &bull; Always verify HTF Bias, Liquidity Sweep &amp; Risk Management manually.
+  </div>
+</main>
+
+<!-- Settings Modal for Multi-AI API Keys -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div style="font-size:14px; font-weight:800;">Multi-AI Council Settings</div>
+      <button class="icon-btn" id="btnCloseSettings">&#x2715;</button>
+    </div>
+    <p class="hint">
+      Keys are stored <b>only on your device (localStorage)</b>. Every enabled AI receives the exact same 11-lecture SMC/ICT rulebook and live OHLCV telemetry with equal voting weight. If you leave keys blank, the built-in 4-Specialist Deterministic SMC/ICT Engine still works 100% free!
+    </p>
+    <div class="field">
+      <label>Google Gemini API Key <span style="color:var(--cyan)">gemini-2.5-flash</span></label>
+      <input type="password" id="keyGemini" placeholder="AIzaSy..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>Anthropic Claude API Key <span style="color:var(--cyan)">claude-sonnet-4</span></label>
+      <input type="password" id="keyClaude" placeholder="sk-ant-..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>OpenAI ChatGPT API Key <span style="color:var(--cyan)">gpt-4o-mini</span></label>
+      <input type="password" id="keyOpenAI" placeholder="sk-..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>DeepSeek API Key <span style="color:var(--cyan)">deepseek-chat</span></label>
+      <input type="password" id="keyDeepSeek" placeholder="sk-..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>AI Load Mode</label>
+      <select id="aiLoadMode">
+        <option value="PARALLEL">Equal-Weight Parallel Council (All Active AIs Vote Together)</option>
+        <option value="BALANCED_ROTATE">Balanced Load (2 AIs Rotate Per Scan + Local Quant Arbiter)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Optional CORS Proxy URL (Only if a browser blocks an AI endpoint)</label>
+      <input type="text" id="corsProxy" placeholder="Leave blank for direct calls" autocomplete="off" />
+    </div>
+    <button class="save-btn" id="btnSaveSettings">Save &amp; Close</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   TRUE SMC / ICT MULTI-AI COUNCIL — BUILT FROM ALL 11 SMC/ICT LECTURES
+   For Educational Purpose Only
+   ============================================================================ */
+
+const ASSETS = {
+  GOLD: { id: 'GOLD', label: 'GOLD (XAUUSD / PAXG)', binance: 'PAXGUSDT', decimals: 2 },
+  BTC:  { id: 'BTC',  label: 'BITCOIN (BTCUSD)',      binance: 'BTCUSDT',  decimals: 2 },
+  LINK: { id: 'LINK', label: 'LINKUSD (CHAINLINK)',   binance: 'LINKUSDT', decimals: 3 }
+};
+
+const BINANCE_ENDPOINTS = [
+  'https://data-api.binance.vision',
+  'https://api.binance.com',
+  'https://api1.binance.com'
+];
+
+const STATE = {
+  asset: 'GOLD',
+  tf: '15m',
+  mode: 'BOTH', // BOTH | KZ_STRICT
+  overlays: { setup: true, poi: true, liq: true, cbdr: true },
+  candles: {},  // cache per `${asset}_${tf}`
+  lastAnalysis: null,
+  rotateIdx: 0,
+  chart: null,
+  candleSeries: null,
+  priceLines: [],
+  keys: {
+    gemini: '',
+    claude: '',
+    openai: '',
+    deepseek: '',
+    loadMode: 'PARALLEL',
+    corsProxy: ''
+  }
+};
+
+/* ---------- Utilities ---------- */
+const $ = id => document.getElementById(id);
+const fmt = (v, dec) => (v == null || isNaN(v)) ? '--' : Number(v).toFixed(dec ?? ASSETS[STATE.asset].decimals);
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('smc_ai_council_v1') || '{}');
+    STATE.keys = { ...STATE.keys, ...saved };
+  } catch (e) {}
+  $('keyGemini').value = STATE.keys.gemini || '';
+  $('keyClaude').value = STATE.keys.claude || '';
+  $('keyOpenAI').value = STATE.keys.openai || '';
+  $('keyDeepSeek').value = STATE.keys.deepseek || '';
+  $('aiLoadMode').value = STATE.keys.loadMode || 'PARALLEL';
+  $('corsProxy').value = STATE.keys.corsProxy || '';
+  updateKeyCount();
+}
+
+function updateKeyCount() {
+  const n = ['gemini','claude','openai','deepseek'].filter(k => (STATE.keys[k]||'').trim().length > 6).length;
+  $('keyCount').textContent = n;
+}
+
+/* ---------- Live NY (UTC-5/DST) & IST Clocks + Kill Zone Detector (Lecture 10) ---------- */
+function getNYTimeParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    weekday: 'short'
+  }).formatToParts(date);
+  const map = {};
+  parts.forEach(p => map[p.type] = p.value);
+  let h = parseInt(map.hour, 10);
+  if (h === 24) h = 0;
+  return {
+    year: parseInt(map.year, 10),
+    month: parseInt(map.month, 10),
+    day: parseInt(map.day, 10),
+    hour: h,
+    minute: parseInt(map.minute, 10),
+    second: parseInt(map.second, 10),
+    weekday: map.weekday,
+    timeStr: `${String(h).padStart(2,'0')}:${map.minute}:${map.second}`
+  };
+}
+
+function getISTTimeStr(date = new Date()) {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour12: true,
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  }).format(date);
+}
+
+function detectKillZone(date = new Date()) {
+  const ny = getNYTimeParts(date);
+  const decHour = ny.hour + ny.minute / 60;
+
+  // Lecture 10 Exact NY Kill Zone Windows:
+  // Asian KZ: 20:00 - 00:00 NY (Strategy: 3:30-8:00 PM NY POI/Liquidity tapped at 8 PM open)
+  // London KZ: 02:00 - 05:00 NY (Strategy: Asian High/Low sweep + CBDR SD1-SD2 + Judas Swing)
+  // New York KZ: 07:00 - 10:00 NY (Strategy: OTE 0.618-0.79 / Continuation / News Expansion)
+  // London Close KZ: 10:00 - 12:00 NY (Strategy: NY POI retest / Reversal to Daily DOL)
+  // CBDR Window: 14:00 - 20:00 NY (Build range, avoid heavy trading)
+  if (decHour >= 20 && decHour < 24) {
+    return { active: true, code: 'ASIAN_KZ', name: 'Asian Kill Zone (20:00–00:00 NY)', strategy: 'Asian 3:30–8:00 NY POI / Liquidity Sweep', badge: 'pill-cyan' };
+  }
+  if (decHour >= 2 && decHour < 5) {
+    return { active: true, code: 'LONDON_KZ', name: 'London Kill Zone (02:00–05:00 NY)', strategy: 'CBDR SD1–SD2 + Asian Sweep + Judas Swing', badge: 'pill-green' };
+  }
+  if (decHour >= 7 && decHour < 10) {
+    return { active: true, code: 'NY_KZ', name: 'New York Kill Zone (07:00–10:00 NY)', strategy: 'OTE (0.618–0.79) + HTF Continuation / Reversal', badge: 'pill-green' };
+  }
+  if (decHour >= 10 && decHour < 12) {
+    return { active: true, code: 'LONDON_CLOSE_KZ', name: 'London Close Kill Zone (10:00–12:00 NY)', strategy: 'NY POI Tap + Reversal / Final Expansion', badge: 'pill-blue' };
+  }
+  if (decHour >= 14 && decHour < 20) {
+    return { active: false, code: 'CBDR_BUILD', name: 'CBDR & Pre-Asian Window (14:00–20:00 NY)', strategy: 'Mark CBDR (14–20) & 15:30–20:00 POI — Wait for 20:00 NY', badge: 'pill-amber' };
+  }
+  return { active: false, code: 'OFF_SESSION', name: 'Off-Session / Dead Zone', strategy: 'Low volatility between sessions — Wait or Normal SMC only', badge: 'pill-dim' };
+}
+
+function tickClocks() {
+  const now = new Date();
+  const ny = getNYTimeParts(now);
+  $('clockNY').textContent = ny.timeStr;
+  $('clockIST').textContent = getISTTimeStr(now);
+  const kz = detectKillZone(now);
+  const badge = $('kzBadge');
+  badge.className = `pill ${kz.badge}`;
+  badge.textContent = kz.active ? 'KILL ZONE ACTIVE' : 'OFF-SESSION';
+  $('kzName').textContent = kz.name;
+  $('kzHint').textContent = `Strategy Focus: ${kz.strategy}`;
+}
+
+/* ---------- Resilient Binance Market Data Fetcher ---------- */
+async function fetchBinance(path) {
+  let lastErr;
+  for (const base of BINANCE_ENDPOINTS) {
+    try {
+      const res = await fetch(base + path, { cache: 'no-store' });
+      if (res.ok) return await res.json();
+      lastErr = new Error(`HTTP ${res.status}`);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('Market feed unreachable');
+}
+
+async function fetchKlines(symbol, interval, limit = 200) {
+  const data = await fetchBinance(`/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
+  return data.map(k => ({
+    time: Math.floor(k[0] / 1000),
+    open: parseFloat(k[1]),
+    high: parseFloat(k[2]),
+    low: parseFloat(k[3]),
+    close: parseFloat(k[4]),
+    volume: parseFloat(k[5])
+  }));
+}
+
+async function refreshTickers() {
+  await Promise.all(Object.values(ASSETS).map(async a => {
+    try {
+      const d = await fetchBinance(`/api/v3/ticker/24hr?symbol=${a.binance}`);
+      const p = parseFloat(d.lastPrice);
+      const chg = parseFloat(d.priceChangePercent);
+      $(`price-${a.id}`).textContent = fmt(p, a.decimals);
+      const el = $(`chg-${a.id}`);
+      el.textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+      el.className = `asset-chg ${chg >= 0 ? 'up' : 'down'}`;
+    } catch (e) {
+      $(`price-${a.id}`).textContent = 'Offline';
+    }
+  }));
+}
+
+/* ============================================================================
+   11-LECTURE DETERMINISTIC SMC / ICT QUANT ANALYSIS ENGINE
+   ============================================================================ */
+
+// Lecture 3 & 4: Filter Inside Bars (merge inside candles into parent range)
+function compressInsideBars(candles) {
+  if (!candles.length) return [];
+  const out = [{ ...candles[0], origIdx: 0 }];
+  for (let i = 1; i < candles.length; i++) {
+    const prev = out[out.length - 1];
+    const curr = candles[i];
+    if (curr.high <= prev.high && curr.low >= prev.low) {
+      // Inside bar -> belongs to parent candle
+      continue;
+    }
+    out.push({ ...curr, origIdx: i });
+  }
+  return out;
+}
+
+function calcATR(candles, period = 14) {
+  if (candles.length < period + 1) return 0;
+  let sum = 0;
+  for (let i = candles.length - period; i < candles.length; i++) {
+    const c = candles[i], p = candles[i - 1];
+    const tr = Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close));
+    sum += tr;
+  }
+  return sum / period;
+}
+
+// Lecture 8: 3-Candle Swing Detection + ITH/ITL/STH/STL
+function detect3CandleSwings(candles) {
+  const highs = [], lows = [];
+  for (let i = 1; i < candles.length - 1; i++) {
+    const L = candles[i - 1], M = candles[i], R = candles[i + 1];
+    if (M.high > L.high && M.high > R.high) {
+      highs.push({ idx: i, time: M.time, price: M.high, bodyHigh: Math.max(M.open, M.close), type: 'STH' });
+    }
+    if (M.low < L.low && M.low < R.low) {
+      lows.push({ idx: i, time: M.time, price: M.low, bodyLow: Math.min(M.open, M.close), type: 'STL' });
+    }
+  }
+  // Classify ITH (3-candle high flanked by lower 3-candle highs) & ITL (flanked by higher lows)
+  for (let i = 1; i < highs.length - 1; i++) {
+    if (highs[i].price > highs[i - 1].price && highs[i].price > highs[i + 1].price) {
+      highs[i].type = 'ITH';
+    }
+  }
+  for (let i = 1; i < lows.length - 1; i++) {
+    if (lows[i].price < lows[i - 1].price && lows[i].price < lows[i + 1].price) {
+      lows[i].type = 'ITL';
+    }
+  }
+  return { highs, lows };
+}
+
+// Lecture 3, 4, 5, 6, 7, 8: Full Single-Timeframe SMC Analysis
+function analyzeTimeframeSMC(rawCandles, tfName) {
+  const candles = rawCandles;
+  const filtered = compressInsideBars(candles);
+  const atr = calcATR(candles, 14) || (candles[candles.length - 1].high - candles[candles.length - 1].low);
+  const last = candles[candles.length - 1];
+  const swings = detect3CandleSwings(filtered);
+
+  const iths = swings.highs.filter(s => s.type === 'ITH');
+  const itls = swings.lows.filter(s => s.type === 'ITL');
+  const recentITH = iths[iths.length - 1] || swings.highs[swings.highs.length - 1];
+  const recentITL = itls[itls.length - 1] || swings.lows[swings.lows.length - 1];
+  const prevITH = iths[iths.length - 2] || swings.highs[swings.highs.length - 2];
+  const prevITL = itls[itls.length - 2] || swings.lows[swings.lows.length - 2];
+  const lastSTH = swings.highs[swings.highs.length - 1];
+  const lastSTL = swings.lows[swings.lows.length - 1];
+
+  // Determine Trend, BOS (body close), CHoCH (body close), Sweeps (wick only), IDM
+  let trend = 'NEUTRAL';
+  let lastEvent = 'RANGE';
+  let sweepEvent = null;
+  let idmLevel = null;
+
+  if (recentITH && recentITL) {
+    // Check body close vs wick sweep on recent major swings
+    const recentSlice = candles.slice(-25);
+    const maxClose = Math.max(...recentSlice.map(c => c.close));
+    const minClose = Math.min(...recentSlice.map(c => c.close));
+    const maxHigh = Math.max(...recentSlice.map(c => c.high));
+    const minLow = Math.min(...recentSlice.map(c => c.low));
+
+    if (prevITH && recentITH.price > prevITH.price && (!prevITL || recentITL.price >= prevITL.price)) {
+      trend = 'BULLISH';
+    } else if (prevITL && recentITL.price < prevITL.price && (!prevITH || recentITH.price <= prevITH.price)) {
+      trend = 'BEARISH';
+    } else {
+      trend = last.close > (recentITH.price + recentITL.price) / 2 ? 'BULLISH' : 'BEARISH';
+    }
+
+    // BOS / CHoCH Body Close vs Sweep Check (Lecture 3 & 5)
+    if (last.close > recentITH.price) {
+      lastEvent = trend === 'BEARISH' ? 'BULLISH CHoCH (Body Close)' : 'BULLISH BOS (Body Close)';
+      trend = 'BULLISH';
+    } else if (last.close < recentITL.price) {
+      lastEvent = trend === 'BULLISH' ? 'BEARISH CHoCH (Body Close)' : 'BEARISH BOS (Body Close)';
+      trend = 'BEARISH';
+    } else if (maxHigh > recentITH.price && maxClose <= recentITH.price) {
+      sweepEvent = 'BSL / BOS SWEEP (IFC Wick)';
+      lastEvent = 'BSL SWEPT (No Body Close)';
+    } else if (minLow < recentITL.price && minClose >= recentITL.price) {
+      sweepEvent = 'SSL / BOS SWEEP (IFC Wick)';
+      lastEvent = 'SSL SWEPT (No Body Close)';
+    }
+
+    // Nearest Left-Side IDM (Lecture 3)
+    if (trend === 'BULLISH' && lastSTL) idmLevel = lastSTL.price;
+    if (trend === 'BEARISH' && lastSTH) idmLevel = lastSTH.price;
+  }
+
+  // Dealing Range & Premium / Discount (Lecture 7 & 9)
+  const lookback = candles.slice(-60);
+  const drHigh = Math.max(...lookback.map(c => c.high));
+  const drLow = Math.min(...lookback.map(c => c.low));
+  const drEq = (drHigh + drLow) / 2;
+  const drZone = last.close > drEq ? 'PREMIUM' : (last.close < drEq ? 'DISCOUNT' : 'EQUILIBRIUM');
+  const drPct = ((last.close - drLow) / Math.max(1e-9, drHigh - drLow)) * 100;
+
+  // Lecture 4 & 6: Detect Unmitigated FVGs + Volume Imbalances + Valid Order Blocks
+  const fvgs = [];
+  const obs = [];
+  const blocks = []; // Advanced OB, Breaker, Mitigation, Rejection
+
+  for (let i = Math.max(2, filtered.length - 50); i < filtered.length - 1; i++) {
+    const c1 = filtered[i - 1], c2 = filtered[i], c3 = filtered[i + 1];
+    // Bullish FVG: c1.high < c3.low
+    if (c3.low > c1.high) {
+      // Check if unmitigated
+      const mitigated = filtered.slice(i + 2).some(x => x.low <= c1.high);
+      if (!mitigated) {
+        fvgs.push({ dir: 'BULLISH', top: c3.low, bottom: c1.high, mid: (c3.low + c1.high) / 2, time: c2.time, idx: i });
+        // Associated Bullish OB (last bearish/sweeping candle at or before c1)
+        const obC = c1.close < c1.open ? c1 : (c2.low < c1.low ? c2 : c1);
+        obs.push({
+          dir: 'BULLISH', top: obC.high, bottom: obC.low, mt: (obC.high + obC.low) / 2,
+          time: obC.time, hasFVG: true, fvgOverlap: obC.high >= c1.high,
+          kind: obC.high >= c1.high ? 'OB + FVG Overlap' : 'Valid Bullish OB'
+        });
+      }
+    }
+    // Bearish FVG: c1.low > c3.high
+    if (c3.high < c1.low) {
+      const mitigated = filtered.slice(i + 2).some(x => x.high >= c1.low);
+      if (!mitigated) {
+        fvgs.push({ dir: 'BEARISH', top: c1.low, bottom: c3.high, mid: (c1.low + c3.high) / 2, time: c2.time, idx: i });
+        const obC = c1.close > c1.open ? c1 : (c2.high > c1.high ? c2 : c1);
+        obs.push({
+          dir: 'BEARISH', top: obC.high, bottom: obC.low, mt: (obC.high + obC.low) / 2,
+          time: obC.time, hasFVG: true, fvgOverlap: obC.low <= c1.low,
+          kind: obC.low <= c1.low ? 'OB + FVG Overlap' : 'Valid Bearish OB'
+        });
+      }
+    }
+
+    // Lecture 7: Rejection Block (Long Wick > 55% of candle range)
+    const rng = c2.high - c2.low;
+    if (rng > atr * 0.9) {
+      const upperWick = c2.high - Math.max(c2.open, c2.close);
+      const lowerWick = Math.min(c2.open, c2.close) - c2.low;
+      if (upperWick / rng > 0.55 && last.close < c2.high) {
+        blocks.push({ dir: 'BEARISH', kind: 'Rejection Block', top: c2.high, bottom: Math.max(c2.open, c2.close), mt: (c2.high + Math.max(c2.open, c2.close)) / 2, time: c2.time });
+      }
+      if (lowerWick / rng > 0.55 && last.close > c2.low) {
+        blocks.push({ dir: 'BULLISH', kind: 'Rejection Block', top: Math.min(c2.open, c2.close), bottom: c2.low, mt: (c2.low + Math.min(c2.open, c2.close)) / 2, time: c2.time });
+      }
+    }
+  }
+
+  // Lecture 7: Breaker / Mitigation Block Detection (Broken recent swing OB)
+  if (swings.highs.length >= 2 && swings.lows.length >= 2) {
+    const h2 = swings.highs[swings.highs.length - 1], h1 = swings.highs[swings.highs.length - 2];
+    const l2 = swings.lows[swings.lows.length - 1], l1 = swings.lows[swings.lows.length - 2];
+    if (h2.price > h1.price && last.close < l2.price) {
+      blocks.push({ dir: 'BEARISH', kind: 'Breaker Block (BSL->SSL)', top: l2.price + atr * 0.3, bottom: l2.price, mt: l2.price + atr * 0.15, time: l2.time });
+    } else if (h2.price < h1.price && last.close < l2.price) {
+      blocks.push({ dir: 'BEARISH', kind: 'Mitigation Block (SF)', top: l2.price + atr * 0.3, bottom: l2.price, mt: l2.price + atr * 0.15, time: l2.time });
+    }
+    if (l2.price < l1.price && last.close > h2.price) {
+      blocks.push({ dir: 'BULLISH', kind: 'Breaker Block (SSL->BSL)', top: h2.price, bottom: h2.price - atr * 0.3, mt: h2.price - atr * 0.15, time: h2.time });
+    } else if (l2.price > l1.price && last.close > h2.price) {
+      blocks.push({ dir: 'BULLISH', kind: 'Mitigation Block (SF)', top: h2.price, bottom: h2.price - atr * 0.3, mt: h2.price - atr * 0.15, time: h2.time });
+    }
+  }
+
+  // Lecture 5: Equal Highs (EQH) / Equal Lows (EQL) Internal Liquidity Pools
+  const tol = atr * 0.25;
+  let eqh = null, eql = null;
+  for (let i = swings.highs.length - 1; i >= 1; i--) {
+    if (Math.abs(swings.highs[i].price - swings.highs[i - 1].price) <= tol) {
+      eqh = (swings.highs[i].price + swings.highs[i - 1].price) / 2;
+      break;
+    }
+  }
+  for (let i = swings.lows.length - 1; i >= 1; i--) {
+    if (Math.abs(swings.lows[i].price - swings.lows[i - 1].price) <= tol) {
+      eql = (swings.lows[i].price + swings.lows[i - 1].price) / 2;
+      break;
+    }
+  }
+
+  // Lecture 6: Displacement check (strong recent impulse > 1.5x ATR leaving FVG)
+  const last5 = candles.slice(-6);
+  const displacementBull = last5.some(c => (c.close - c.open) > atr * 1.35) && fvgs.some(f => f.dir === 'BULLISH');
+  const displacementBear = last5.some(c => (c.open - c.close) > atr * 1.35) && fvgs.some(f => f.dir === 'BEARISH');
+
+  // Lecture 10: OTE Fib (Body-to-Body on active displacement leg)
+  const legSlice = candles.slice(-24);
+  let maxBody = -Infinity, minBody = Infinity;
+  legSlice.forEach(c => {
+    const bh = Math.max(c.open, c.close);
+    const bl = Math.min(c.open, c.close);
+    if (bh > maxBody) maxBody = bh;
+    if (bl < minBody) minBody = bl;
+  });
+  const bodyRng = Math.max(1e-9, maxBody - minBody);
+  const oteBull = {
+    fib50: maxBody - bodyRng * 0.5,
+    fib618: maxBody - bodyRng * 0.618,
+    fib705: maxBody - bodyRng * 0.705,
+    fib79: maxBody - bodyRng * 0.79,
+    t0: maxBody,
+    t27: maxBody + bodyRng * 0.27,
+    t62: maxBody + bodyRng * 0.62
+  };
+  const oteBear = {
+    fib50: minBody + bodyRng * 0.5,
+    fib618: minBody + bodyRng * 0.618,
+    fib705: minBody + bodyRng * 0.705,
+    fib79: minBody + bodyRng * 0.79,
+    t0: minBody,
+    t27: minBody - bodyRng * 0.27,
+    t62: minBody - bodyRng * 0.62
+  };
+
+  // Pick nearest valid unmitigated POIs (First after IDM & Extreme near CHoCH)
+  const bullOBs = obs.filter(o => o.dir === 'BULLISH' && o.bottom < last.close);
+  const bearOBs = obs.filter(o => o.dir === 'BEARISH' && o.top > last.close);
+
+  return {
+    tf: tfName,
+    price: last.close,
+    atr,
+    trend,
+    lastEvent,
+    sweepEvent,
+    recentITH, recentITL, lastSTH, lastSTL,
+    idmLevel,
+    drHigh, drLow, drEq, drZone, drPct,
+    fvgs: fvgs.slice(-4),
+    bullOBs: bullOBs.slice(-3),
+    bearOBs: bearOBs.slice(-3),
+    blocks: blocks.slice(-3),
+    eqh, eql,
+    displacementBull, displacementBear,
+    oteBull, oteBear
+  };
+}
+
+// Lecture 9 & 10: Session Levels (PDH/PDL, PWH/PWL, Asian High/Low, Asian 3:30-8:00 POI, CBDR 14-20 NY)
+function computeSessionLevels(c1w, c1d, c15m) {
+  const prevWeek = c1w[c1w.length - 2] || c1w[c1w.length - 1];
+  const prevDay = c1d[c1d.length - 2] || c1d[c1d.length - 1];
+  const currDay = c1d[c1d.length - 1];
+
+  const pdh = prevDay.high, pdl = prevDay.low;
+  const pwh = prevWeek.high, pwl = prevWeek.low;
+  const dayOpen = currDay.open;
+
+  // Lecture 9: Daily Bias via PDH/PDL Sweep vs Body Close + OHLC/OLHC
+  let dailyBias = 'NEUTRAL', dailyBiasReason = '';
+  if (currDay.low < pdl && currDay.close > pdl) {
+    dailyBias = 'BULLISH';
+    dailyBiasReason = 'PDL Swept (Wick Grab) -> Target PDH (OLHC Bullish)';
+  } else if (currDay.high > pdh && currDay.close < pdh) {
+    dailyBias = 'BEARISH';
+    dailyBiasReason = 'PDH Swept (Wick Grab) -> Target PDL (OHLC Bearish)';
+  } else if (currDay.close > pdh) {
+    dailyBias = 'BULLISH';
+    dailyBiasReason = 'Body Closed Above PDH -> Bullish Continuation';
+  } else if (currDay.close < pdl) {
+    dailyBias = 'BEARISH';
+    dailyBiasReason = 'Body Closed Below PDL -> Bearish Continuation';
+  } else {
+    dailyBias = currDay.close >= dayOpen ? 'BULLISH' : 'BEARISH';
+    dailyBiasReason = currDay.close >= dayOpen
+      ? 'Inside PDH-PDL, trading above Daily Open (Buy below Open on OLHC dip)'
+      : 'Inside PDH-PDL, trading below Daily Open (Sell above Open on OHLC rally)';
+  }
+
+  // Filter 15m candles in NY time for CBDR (14:00-20:00), Asian 3:30-8:00 (15:30-20:00), Asian KZ (20:00-00:00)
+  const cbdrCandles = [], preAsianCandles = [], asianCandles = [];
+  const recent15m = c15m.slice(-110); // ~27 hours
+  recent15m.forEach(c => {
+    const ny = getNYTimeParts(new Date(c.time * 1000));
+    const dh = ny.hour + ny.minute / 60;
+    if (dh >= 14 && dh < 20) cbdrCandles.push(c);
+    if (dh >= 15.5 && dh < 20) preAsianCandles.push(c);
+    if (dh >= 20 && dh < 24) asianCandles.push(c);
+  });
+
+  const last24Cbdr = cbdrCandles.slice(-24);
+  const cbdrHigh = last24Cbdr.length ? Math.max(...last24Cbdr.map(c => c.high)) : null;
+  const cbdrLow  = last24Cbdr.length ? Math.min(...last24Cbdr.map(c => c.low)) : null;
+  const cbdrRange = (cbdrHigh != null && cbdrLow != null) ? (cbdrHigh - cbdrLow) : 0;
+
+  const last16Asian = asianCandles.slice(-16);
+  const asianHigh = last16Asian.length ? Math.max(...last16Asian.map(c => c.high)) : null;
+  const asianLow  = last16Asian.length ? Math.min(...last16Asian.map(c => c.low)) : null;
+
+  const lastPre = preAsianCandles.slice(-18);
+  const preAsianHigh = lastPre.length ? Math.max(...lastPre.map(c => c.high)) : null;
+  const preAsianLow  = lastPre.length ? Math.min(...lastPre.map(c => c.low)) : null;
+
+  // Check if Asian High/Low swept recently
+  const lastPrice = c15m[c15m.length - 1].close;
+  const recentHigh = Math.max(...c15m.slice(-12).map(c => c.high));
+  const recentLow  = Math.min(...c15m.slice(-12).map(c => c.low));
+  let asianSweep = 'None';
+  if (asianHigh && recentHigh > asianHigh && lastPrice < asianHigh) asianSweep = 'Asian High Swept (Bearish Judas)';
+  else if (asianLow && recentLow < asianLow && lastPrice > asianLow) asianSweep = 'Asian Low Swept (Bullish Judas)';
+
+  return {
+    pdh, pdl, pwh, pwl, dayOpen,
+    dailyBias, dailyBiasReason,
+    olhcStatus: lastPrice < dayOpen ? 'Below Daily Open (Discount for OLHC Buy)' : 'Above Daily Open (Premium for OHLC Sell)',
+    cbdrHigh, cbdrLow, cbdrRange,
+    cbdrSD: cbdrHigh != null ? {
+      up1: cbdrHigh + cbdrRange, up2: cbdrHigh + cbdrRange * 2,
+      dn1: cbdrLow - cbdrRange,  dn2: cbdrLow - cbdrRange * 2
+    } : null,
+    asianHigh, asianLow, asianSweep,
+    preAsianHigh, preAsianLow
+  };
+}
+
+/* ---------- Built-in 4-Specialist Deterministic SMC Council (Works 100% Without API Keys!) ---------- */
+function runLocalQuantCouncil(telemetry, kz, mode) {
+  const { mtf, sessions } = telemetry;
+  const d1 = mtf['1d'], h4 = mtf['4h'], h1 = mtf['1h'], m15 = mtf['15m'], m5 = mtf['5m'];
+  const price = m15.price;
+  const atr15 = m15.atr;
+
+  // Specialist 1: Fractal & HTF Bias (Lectures 2, 9, 11)
+  let s1Vote = 'WAIT', s1Reason = '';
+  const bullHTF = (sessions.dailyBias === 'BULLISH' ? 1 : 0) + (d1.trend === 'BULLISH' ? 1 : 0) + (h4.trend === 'BULLISH' ? 1 : 0);
+  const bearHTF = (sessions.dailyBias === 'BEARISH' ? 1 : 0) + (d1.trend === 'BEARISH' ? 1 : 0) + (h4.trend === 'BEARISH' ? 1 : 0);
+  if (bullHTF >= 2 && h1.drZone !== 'PREMIUM') {
+    s1Vote = 'BUY';
+    s1Reason = `HTF Fractal aligned Bullish (1D/4H + ${sessions.dailyBiasReason}). Price in ${h1.drZone} (${h1.drPct.toFixed(0)}%).`;
+  } else if (bearHTF >= 2 && h1.drZone !== 'DISCOUNT') {
+    s1Vote = 'SELL';
+    s1Reason = `HTF Fractal aligned Bearish (1D/4H + ${sessions.dailyBiasReason}). Price in ${h1.drZone} (${h1.drPct.toFixed(0)}%).`;
+  } else {
+    s1Vote = 'WAIT';
+    s1Reason = `HTF/Zone conflict: Bias ${sessions.dailyBias}, 4H ${h4.trend}, 1H in ${h1.drZone} (${h1.drPct.toFixed(0)}%). Wait for Discount/Premium.`;
+  }
+
+  // Specialist 2: Structure & ITH/ITL/BOS/IDM (Lectures 3, 8)
+  let s2Vote = 'WAIT', s2Reason = '';
+  if (h1.trend === 'BULLISH' && (m15.trend === 'BULLISH' || m15.sweepEvent?.includes('SSL'))) {
+    s2Vote = 'BUY';
+    s2Reason = `1H Bullish (ITL protected at ${fmt(h1.recentITL?.price)}). 15m ${m15.lastEvent}.`;
+  } else if (h1.trend === 'BEARISH' && (m15.trend === 'BEARISH' || m15.sweepEvent?.includes('BSL'))) {
+    s2Vote = 'SELL';
+    s2Reason = `1H Bearish (ITH protected at ${fmt(h1.recentITH?.price)}). 15m ${m15.lastEvent}.`;
+  } else {
+    s2Vote = 'WAIT';
+    s2Reason = `1H (${h1.trend}) vs 15m (${m15.trend}) not aligned. Waiting for clean MSS / body-close BOS after IDM.`;
+  }
+
+  // Specialist 3: Liquidity (ERL/IRL) & All Blocks POI (Lectures 4, 5, 6, 7)
+  let s3Vote = 'WAIT', s3Reason = '';
+  const nearBullPOI = m15.bullOBs[m15.bullOBs.length - 1] || h1.bullOBs[h1.bullOBs.length - 1] || m15.blocks.find(b => b.dir === 'BULLISH');
+  const nearBearPOI = m15.bearOBs[m15.bearOBs.length - 1] || h1.bearOBs[h1.bearOBs.length - 1] || m15.blocks.find(b => b.dir === 'BEARISH');
+  const distBull = nearBullPOI ? Math.abs(price - nearBullPOI.top) / atr15 : 99;
+  const distBear = nearBearPOI ? Math.abs(nearBearPOI.bottom - price) / atr15 : 99;
+
+  if (bullHTF >= 2 && (m15.displacementBull || m5.displacementBull || distBull < 2.2)) {
+    s3Vote = 'BUY';
+    s3Reason = `${nearBullPOI ? nearBullPOI.kind : 'Bullish FVG/OB'} active near ${fmt(nearBullPOI?.top ?? price)} with IRL sweep / displacement.`;
+  } else if (bearHTF >= 2 && (m15.displacementBear || m5.displacementBear || distBear < 2.2)) {
+    s3Vote = 'SELL';
+    s3Reason = `${nearBearPOI ? nearBearPOI.kind : 'Bearish FVG/OB'} active near ${fmt(nearBearPOI?.bottom ?? price)} with IRL sweep / displacement.`;
+  } else {
+    s3Vote = 'WAIT';
+    s3Reason = `Price not at high-probability First/Extreme OB or FVG with confirmed liquidity fuel.`;
+  }
+
+  // Specialist 4: Kill Zone, CBDR, Asian 3:30-8:00 & OTE (Lecture 10)
+  let s4Vote = 'WAIT', s4Reason = '';
+  const inBullOTE = price <= m15.oteBull.fib50 && price >= m15.oteBull.fib79 * 0.998;
+  const inBearOTE = price >= m15.oteBear.fib50 && price <= m15.oteBear.fib79 * 1.002;
+
+  if (mode === 'KZ_STRICT' && !kz.active) {
+    s4Vote = 'WAIT';
+    s4Reason = `Strict Kill Zone Mode: Currently ${kz.name}. Lecture 10 forbids off-session entries.`;
+  } else if (bullHTF >= 2 && (sessions.asianSweep.includes('Bullish') || inBullOTE || (kz.active && m15.trend === 'BULLISH') || (mode === 'BOTH' && m5.displacementBull))) {
+    s4Vote = 'BUY';
+    s4Reason = `${kz.active ? kz.name : 'Normal SMC Mode'}: ${sessions.asianSweep.includes('Bullish') ? sessions.asianSweep : (inBullOTE ? 'Inside Bullish OTE (0.618–0.79)' : 'Aligned with HTF OLHC & session flow')}.`;
+  } else if (bearHTF >= 2 && (sessions.asianSweep.includes('Bearish') || inBearOTE || (kz.active && m15.trend === 'BEARISH') || (mode === 'BOTH' && m5.displacementBear))) {
+    s4Vote = 'SELL';
+    s4Reason = `${kz.active ? kz.name : 'Normal SMC Mode'}: ${sessions.asianSweep.includes('Bearish') ? sessions.asianSweep : (inBearOTE ? 'Inside Bearish OTE (0.618–0.79)' : 'Aligned with HTF OHLC & session flow')}.`;
+  } else {
+    s4Vote = 'WAIT';
+    s4Reason = `${kz.name}: No Judas sweep or OTE (0.618–0.79) confirmation yet.`;
+  }
+
+  // Compute exact SMC Levels for BUY or SELL candidate
+  function buildLevels(dir) {
+    if (dir === 'BUY') {
+      const poi = m15.bullOBs[m15.bullOBs.length - 1] || h1.bullOBs[h1.bullOBs.length - 1];
+      const entry = poi ? Math.min(price, poi.top) : (m15.oteBull.fib618 < price ? m15.oteBull.fib618 : price);
+      const rawSL = Math.min(poi ? poi.bottom : entry - atr15 * 1.2, m15.recentITL ? m15.recentITL.price : entry - atr15 * 1.4) - atr15 * 0.25;
+      const risk = Math.max(atr15 * 0.8, Math.min(entry - rawSL, atr15 * 3.0));
+      const sl = entry - risk;
+      const tp1 = Math.max(entry + risk * 1.8, m15.recentITH ? m15.recentITH.price : entry + risk * 2);
+      const tp2 = Math.max(entry + risk * 3.0, sessions.pdh > entry + risk * 1.5 ? sessions.pdh : entry + risk * 3.2);
+      const tp3 = Math.max(tp2 + risk * 1.5, h4.recentITH && h4.recentITH.price > tp2 ? h4.recentITH.price : entry + risk * 4.5);
+      return { entry, sl, tp1, tp2, tp3, entryType: poi ? poi.kind : 'OTE 0.618 / FVG' };
+    } else {
+      const poi = m15.bearOBs[m15.bearOBs.length - 1] || h1.bearOBs[h1.bearOBs.length - 1];
+      const entry = poi ? Math.max(price, poi.bottom) : (m15.oteBear.fib618 > price ? m15.oteBear.fib618 : price);
+      const rawSL = Math.max(poi ? poi.top : entry + atr15 * 1.2, m15.recentITH ? m15.recentITH.price : entry + atr15 * 1.4) + atr15 * 0.25;
+      const risk = Math.max(atr15 * 0.8, Math.min(rawSL - entry, atr15 * 3.0));
+      const sl = entry + risk;
+      const tp1 = Math.min(entry - risk * 1.8, m15.recentITL ? m15.recentITL.price : entry - risk * 2);
+      const tp2 = Math.min(entry - risk * 3.0, sessions.pdl < entry - risk * 1.5 ? sessions.pdl : entry - risk * 3.2);
+      const tp3 = Math.min(tp2 - risk * 1.5, h4.recentITL && h4.recentITL.price < tp2 ? h4.recentITL.price : entry - risk * 4.5);
+      return { entry, sl, tp1, tp2, tp3, entryType: poi ? poi.kind : 'OTE 0.618 / FVG' };
+    }
+  }
+
+  return [
+    { name: 'Quant: Fractal & Bias', source: 'LOCAL', signal: s1Vote, confidence: s1Vote === 'WAIT' ? 50 : 82, reasoning: s1Reason, levels: s1Vote !== 'WAIT' ? buildLevels(s1Vote) : null },
+    { name: 'Quant: Structure ITH/ITL', source: 'LOCAL', signal: s2Vote, confidence: s2Vote === 'WAIT' ? 50 : 80, reasoning: s2Reason, levels: s2Vote !== 'WAIT' ? buildLevels(s2Vote) : null },
+    { name: 'Quant: Liquidity & Blocks', source: 'LOCAL', signal: s3Vote, confidence: s3Vote === 'WAIT' ? 50 : 84, reasoning: s3Reason, levels: s3Vote !== 'WAIT' ? buildLevels(s3Vote) : null },
+    { name: 'Quant: Kill Zone / OTE', source: 'LOCAL', signal: s4Vote, confidence: s4Vote === 'WAIT' ? 50 : 81, reasoning: s4Reason, levels: s4Vote !== 'WAIT' ? buildLevels(s4Vote) : null }
+  ];
+}
+
+/* ============================================================================
+   UNIFIED 11-LECTURE MASTER PROMPT FOR EXTERNAL AIs (Gemini, Claude, GPT, DeepSeek)
+   ============================================================================ */
+function buildMasterSMCPrompt(assetObj, telemetry, kz, mode) {
+  const compactData = {
+    asset: assetObj.label,
+    mode: mode === 'KZ_STRICT' ? 'STRICT KILL ZONE ONLY' : 'KILL ZONE + NORMAL SMC',
+    active_kill_zone: kz,
+    current_price: telemetry.mtf['15m'].price,
+    sessions: {
+      pdh: telemetry.sessions.pdh, pdl: telemetry.sessions.pdl,
+      pwh: telemetry.sessions.pwh, pwl: telemetry.sessions.pwl,
+      dayOpen: telemetry.sessions.dayOpen,
+      dailyBias: telemetry.sessions.dailyBias,
+      dailyBiasReason: telemetry.sessions.dailyBiasReason,
+      asianHigh: telemetry.sessions.asianHigh, asianLow: telemetry.sessions.asianLow,
+      asianSweep: telemetry.sessions.asianSweep,
+      cbdrHigh: telemetry.sessions.cbdrHigh, cbdrLow: telemetry.sessions.cbdrLow,
+      cbdrSD: telemetry.sessions.cbdrSD
+    },
+    timeframes: Object.fromEntries(['1d','4h','1h','15m','5m'].map(tf => {
+      const t = telemetry.mtf[tf];
+      return [tf, {
+        trend: t.trend, lastEvent: t.lastEvent, sweepEvent: t.sweepEvent,
+        ith: t.recentITH?.price, itl: t.recentITL?.price,
+        idm: t.idmLevel, drZone: t.drZone, drPct: Math.round(t.drPct),
+        eqh: t.eqh, eql: t.eql,
+        dispBull: t.displacementBull, dispBear: t.displacementBear,
+        bullOB: t.bullOBs[t.bullOBs.length - 1] || null,
+        bearOB: t.bearOBs[t.bearOBs.length - 1] || null,
+        fvg: t.fvgs[t.fvgs.length - 1] || null,
+        oteBull618_79: [t.oteBull.fib618, t.oteBull.fib79],
+        oteBear618_79: [t.oteBear.fib618, t.oteBear.fib79]
+      }];
+    }))
+  };
+
+  return `FOR EDUCATIONAL PURPOSE ONLY. You are an institutional Smart Money Concepts (SMC/ICT) analyst strictly following the exact 11-Lecture Rulebook below. Do NOT give financial advice — output purely educational technical chart analysis in STRICT JSON.
+
+STRICT 11-LECTURE SMC/ICT RULEBOOK:
+1. FRACTAL TOP-DOWN (L2, L11): Weekly/Daily = Main Direction & POI; 4H/1H = Pullback/Continuation Zone & ITH/ITL; 15m/5m = Liquidity & Entry Execution. Higher TF ALWAYS overrides Lower TF.
+2. STRUCTURE (L3, L8): BOS & CHoCH require CANDLE BODY CLOSE (wick only = Sweep/IFC). IDM = nearest left-side valid swing. Bullish Bias protects ITL/STL & breaks ITH; Bearish Bias protects ITH/STH & breaks ITL.
+3. VALID POI & BLOCKS (L4, L6, L7): Only First OB after IDM, Extreme OB near CHoCH, IDM/BOS/CHoCH Sweep, Breaker/Mitigation/Rejection/Advanced OB (50% Mean Threshold) with FVG/VI overlap. Middle OBs are traps.
+4. LIQUIDITY (L5, L11): No POI is valid without resting IRL (EQH/EQL/trendline/IDM) swept in front of it. Target opposing ERL (PDH/PDL/Swing).
+5. BIAS & 3B's NARRATIVE (L9, L10): Buy in Discount (<50%) below Daily Open (OLHC); Sell in Premium (>50%) above Daily Open (OHLC).
+6. KILL ZONES (L10): Asian (20:00-00:00 NY -> 3:30-8:00 POI), London (02:00-05:00 NY -> CBDR SD1-SD2 + Asian Sweep), NY (07:00-10:00 NY -> OTE 0.618-0.79), London Close (10:00-12:00 NY). If mode is STRICT KILL ZONE ONLY and active_kill_zone.active is false, you MUST vote "WAIT".
+7. ANTI-CONFLICT DISCIPLINE: Only vote "BUY" or "SELL" if all 4 Pillars (Fractal + Bias + Structure + Liquidity) align cleanly. Otherwise vote "WAIT".
+
+LIVE MULTI-TIMEFRAME TELEMETRY:
+${JSON.stringify(compactData)}
+
+Return ONLY valid JSON (no markdown, no backticks) matching this exact schema:
+{"signal":"BUY|SELL|WAIT","confidence":0-100,"strategy":"short strategy name","entry":number_or_null,"sl":number_or_null,"tp1":number_or_null,"tp2":number_or_null,"tp3":number_or_null,"reasoning":"2 concise sentences explaining HTF bias, liquidity sweep, POI, and Kill Zone alignment."}`;
+}
+
+function parseAIJson(raw) {
+  const cleaned = raw.replace(/```json|```/gi, '').trim();
+  const match = cleaned.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('Invalid JSON response');
+  const obj = JSON.parse(match[0]);
+  const sig = String(obj.signal || 'WAIT').toUpperCase();
+  return {
+    signal: ['BUY','SELL','WAIT'].includes(sig) ? sig : 'WAIT',
+    confidence: Math.min(100, Math.max(0, Number(obj.confidence) || 60)),
+    strategy: obj.strategy || 'SMC Top-Down',
+    reasoning: obj.reasoning || 'Educational SMC analysis complete.',
+    levels: (sig !== 'WAIT' && obj.entry && obj.sl && obj.tp1) ? {
+      entry: Number(obj.entry),
+      sl: Number(obj.sl),
+      tp1: Number(obj.tp1),
+      tp2: Number(obj.tp2 || obj.tp1),
+      tp3: Number(obj.tp3 || obj.tp2 || obj.tp1),
+      entryType: obj.strategy || 'AI SMC POI'
+    } : null
+  };
+}
+
+function proxify(url) {
+  const p = (STATE.keys.corsProxy || '').trim();
+  return p ? p + encodeURIComponent(url) : url;
+}
+
+async function callGemini(prompt, key) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
+    })
+  });
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  return { name: 'Gemini 2.5', source: 'AI', ...parseAIJson(text) };
+}
+
+async function callOpenAI(prompt, key) {
+  const res = await fetch(proxify('https://api.openai.com/v1/chat/completions'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      temperature: 0.15,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: 'Educational SMC/ICT Technical Analyst. Output strict JSON only.' },
+        { role: 'user', content: prompt }
+      ]
+    })
+  });
+  if (!res.ok) throw new Error(`ChatGPT HTTP ${res.status}`);
+  const data = await res.json();
+  const text = data.choices?.[0]?.message?.content || '';
+  return { name: 'ChatGPT (4o-mini)', source: 'AI', ...parseAIJson(text) };
+}
+
+async function callDeepSeek(prompt, key) {
+  const res = await fetch(proxify('https://api.deepseek.com/chat/completions'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      temperature: 0.15,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: 'Educational SMC/ICT Technical Analyst. Output strict JSON only.' },
+        { role: 'user', content: prompt }
+      ]
+    })
+  });
+  if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
+  const data = await res.json();
+  const text = data.choices?.[0]?.message?.content || '';
+  return { name: 'DeepSeek', source: 'AI', ...parseAIJson(text) };
+}
+
+async function callClaude(prompt, key) {
+  const res = await fetch(proxify('https://api.anthropic.com/v1/messages'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 512,
+      temperature: 0.15,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) throw new Error(`Claude HTTP ${res.status}`);
+  const data = await res.json();
+  const text = data.content?.[0]?.text || '';
+  return { name: 'Claude', source: 'AI', ...parseAIJson(text) };
+}
+
+/* ---------- ANTI-CONFLICT EQUAL-WEIGHT CONSENSUS ARBITER ---------- */
+function arbitrateCouncil(votes, fallbackLevels, kz, mode) {
+  const valid = votes.filter(v => !v.error);
+  const buys = valid.filter(v => v.signal === 'BUY');
+  const sells = valid.filter(v => v.signal === 'SELL');
+  const waits = valid.filter(v => v.signal === 'WAIT');
+
+  // Strict Kill Zone Guard
+  if (mode === 'KZ_STRICT' && !kz.active) {
+    return {
+      finalSignal: 'WAIT',
+      badge: 'OFF-SESSION LOCKED',
+      badgeClass: 'pill-amber',
+      agreement: `Strict Kill Zone Mode active — Currently ${kz.name}`,
+      strategy: kz.strategy,
+      levels: null,
+      summary: `Strict Kill Zone Mode is ON. Per Lecture 10, avoid entering outside Asian (20-00 NY), London (02-05 NY), New York (07-10 NY), or London Close (10-12 NY). Switch to "Kill Zone + Normal SMC" to view normal SMC setups anytime.`
+    };
+  }
+
+  // HARD ANTI-FIGHT RULE: Zero opposing BUY vs SELL conflict allowed!
+  if (buys.length > 0 && sells.length > 0) {
+    return {
+      finalSignal: 'WAIT',
+      badge: 'CONFLICT BLOCKED',
+      badgeClass: 'pill-red',
+      agreement: `Conflict Prevented: ${buys.length} BUY vs ${sells.length} SELL (${waits.length} WAIT)`,
+      strategy: 'Anti-Conflict Protection Active',
+      levels: null,
+      summary: `Council members disagreed (${buys.map(b=>b.name).join(', ')} voted BUY while ${sells.map(s=>s.name).join(', ')} voted SELL). To prevent confusion and false signals, setup is strictly locked to WAIT until HTF & LTF align cleanly.`
+    };
+  }
+
+  const total = Math.max(1, valid.length);
+  const buyPct = (buys.length / total) * 100;
+  const sellPct = (sells.length / total) * 100;
+
+  // Require >= 75% equal-weight agreement (e.g. 3/4 or 4/4, or 100% if 1-2 active)
+  if (buyPct >= 75) {
+    const withLvl = buys.filter(v => v.levels && v.levels.entry && v.levels.sl < v.levels.entry);
+    const levels = mergeLevels(withLvl.map(v => v.levels), fallbackLevels.BUY);
+    return {
+      finalSignal: 'BUY',
+      badge: `${Math.round(buyPct)}% CONSENSUS`,
+      badgeClass: 'pill-green',
+      agreement: `${buys.length}/${total} Council Members Agreed BUY (0 Opposed)`,
+      strategy: buys[0].strategy || (kz.active ? kz.strategy : 'Top-Down 4-Pillar SMC BUY'),
+      levels,
+      summary: `UNIFIED BUY SETUP APPROVED (Educational Only): ${buys[0].reasoning} All levels synced cleanly on the chart with zero AI conflict.`
+    };
+  }
+
+  if (sellPct >= 75) {
+    const withLvl = sells.filter(v => v.levels && v.levels.entry && v.levels.sl > v.levels.entry);
+    const levels = mergeLevels(withLvl.map(v => v.levels), fallbackLevels.SELL);
+    return {
+      finalSignal: 'SELL',
+      badge: `${Math.round(sellPct)}% CONSENSUS`,
+      badgeClass: 'pill-red',
+      agreement: `${sells.length}/${total} Council Members Agreed SELL (0 Opposed)`,
+      strategy: sells[0].strategy || (kz.active ? kz.strategy : 'Top-Down 4-Pillar SMC SELL'),
+      levels,
+      summary: `UNIFIED SELL SETUP APPROVED (Educational Only): ${sells[0].reasoning} All levels synced cleanly on the chart with zero AI conflict.`
+    };
+  }
+
+  return {
+    finalSignal: 'WAIT',
+    badge: 'LOW CONFLUENCE',
+    badgeClass: 'pill-amber',
+    agreement: `No 75% Supermajority (${buys.length} BUY / ${sells.length} SELL / ${waits.length} WAIT)`,
+    strategy: 'Patience — Wait for Sweep + POI + MSS',
+    levels: null,
+    summary: `Market has not met all 4 Pillars (Fractal + Bias + Structure + Liquidity) simultaneously. Wait for a clean IDM/Liquidity sweep into a valid First or Extreme OB/FVG and LTF Displacement before acting.`
+  };
+}
+
+function mergeLevels(lvlList, fallback) {
+  if (!lvlList.length) return fallback;
+  const avg = key => lvlList.reduce((s, x) => s + x[key], 0) / lvlList.length;
+  return {
+    entry: avg('entry'),
+    sl: avg('sl'),
+    tp1: avg('tp1'),
+    tp2: avg('tp2'),
+    tp3: avg('tp3'),
+    entryType: lvlList[0].entryType || fallback.entryType
+  };
+}
+
+/* ============================================================================
+   INTERACTIVE CHART ENGINE (Lightweight Charts + Midnight-Blue Theme)
+   ============================================================================ */
+function initChart() {
+  const container = $('chart-container');
+  container.innerHTML = '';
+  if (typeof LightweightCharts === 'undefined') {
+    container.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted);">Chart library offline — connect internet to view interactive candles.</div>';
+    return;
+  }
+  const chart = LightweightCharts.createChart(container, {
+    layout: {
+      background: { type: 'solid', color: '#060a14' },
+      textColor: '#94a3b8',
+      fontSize: 11
+    },
+    grid: {
+      vertLines: { color: 'rgba(27, 42, 74, 0.35)' },
+      horzLines: { color: 'rgba(27, 42, 74, 0.35)' }
+    },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor: '#1b2a4a' },
+    timeScale: { borderColor: '#1b2a4a', timeVisible: true, secondsVisible: false }
+  });
+
+  // High-contrast minimalist theme: White bullish candles, Electric Blue bearish candles
+  const candleSeries = chart.addCandlestickSeries({
+    upColor: '#f8fafc',
+    downColor: '#3b82f6',
+    borderUpColor: '#f8fafc',
+    borderDownColor: '#3b82f6',
+    wickUpColor: '#cbd5e1',
+    wickDownColor: '#60a5fa'
+  });
+
+  STATE.chart = chart;
+  STATE.candleSeries = candleSeries;
+  STATE.priceLines = [];
+
+  new ResizeObserver(() => {
+    chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+  }).observe(container);
+}
+
+function clearPriceLines() {
+  if (!STATE.candleSeries) return;
+  STATE.priceLines.forEach(l => { try { STATE.candleSeries.removePriceLine(l); } catch(e){} });
+  STATE.priceLines = [];
+  STATE.candleSeries.setMarkers([]);
+}
+
+function addLine(price, color, title, style = 0, width = 1) {
+  if (!STATE.candleSeries || price == null || isNaN(price)) return;
+  const line = STATE.candleSeries.createPriceLine({
+    price: Number(price),
+    color,
+    lineWidth: width,
+    lineStyle: style,
+    axisLabelVisible: true,
+    title
+  });
+  STATE.priceLines.push(line);
+}
+
+async function loadChartData(assetId, tf) {
+  const a = ASSETS[assetId];
+  $('chartSymbolLabel').textContent = a.label;
+  $('chartTfBadge').textContent = tf.toUpperCase();
+  const candles = await fetchKlines(a.binance, tf, 180);
+  STATE.candles[`${assetId}_${tf}`] = candles;
+  if (STATE.candleSeries) {
+    STATE.candleSeries.setData(candles.map(c => ({
+      time: c.time, open: c.open, high: c.high, low: c.low, close: c.close
+    })));
+    STATE.chart.timeScale().fitContent();
+  }
+  if (STATE.lastAnalysis && STATE.lastAnalysis.asset === assetId) {
+    plotAnalysisOverlays(STATE.lastAnalysis);
+  }
+}
+
+function plotAnalysisOverlays(analysis) {
+  if (!STATE.candleSeries || !analysis) return;
+  clearPriceLines();
+
+  const { verdict, telemetry } = analysis;
+  const dec = ASSETS[analysis.asset].decimals;
+  const curTF = telemetry.mtf[STATE.tf] || telemetry.mtf['15m'];
+  const s = telemetry.sessions;
+
+  // 1. Entry / SL / TP Setup Lines
+  if (STATE.overlays.setup && verdict.levels && verdict.finalSignal !== 'WAIT') {
+    const L = verdict.levels;
+    addLine(L.entry, '#22d3ee', `ENTRY (${verdict.finalSignal})`, 0, 2);
+    addLine(L.sl, '#ef4444', 'STOP LOSS', 0, 2);
+    addLine(L.tp1, '#10b981', 'TP 1', 2, 2);
+    addLine(L.tp2, '#34d399', 'TP 2 (ERL)', 2, 1);
+    addLine(L.tp3, '#6ee7b7', 'TP 3 (HTF)', 1, 1);
+  }
+
+  // 2. OB / FVG POI Lines
+  if (STATE.overlays.poi) {
+    const bOB = curTF.bullOBs[curTF.bullOBs.length - 1];
+    const sOB = curTF.bearOBs[curTF.bearOBs.length - 1];
+    if (bOB) addLine(bOB.top, '#a855f7', 'Bull OB Top', 2, 1);
+    if (sOB) addLine(sOB.bottom, '#c084fc', 'Bear OB Bot', 2, 1);
+    const fvg = curTF.fvgs[curTF.fvgs.length - 1];
+    if (fvg) addLine(fvg.mid, '#818cf8', `${fvg.dir === 'BULLISH' ? 'Bull' : 'Bear'} FVG 50%`, 3, 1);
+  }
+
+  // 3. PDH / PDL & Asian High / Low Liquidity Lines
+  if (STATE.overlays.liq) {
+    addLine(s.pdh, '#f59e0b', 'PDH', 2, 1);
+    addLine(s.pdl, '#f59e0b', 'PDL', 2, 1);
+    if (s.asianHigh) addLine(s.asianHigh, '#fb923c', 'Asian High', 3, 1);
+    if (s.asianLow)  addLine(s.asianLow,  '#fb923c', 'Asian Low', 3, 1);
+  }
+
+  // 4. CBDR & OTE Levels
+  if (STATE.overlays.cbdr) {
+    if (s.cbdrHigh) addLine(s.cbdrHigh, '#ec4899', 'CBDR High', 3, 1);
+    if (s.cbdrLow)  addLine(s.cbdrLow,  '#ec4899', 'CBDR Low', 3, 1);
+    const ote = s.dailyBias === 'BULLISH' ? curTF.oteBull : curTF.oteBear;
+    addLine(ote.fib705, '#f472b6', 'OTE 0.705', 3, 1);
+  }
+
+  // Plot ITH / ITL Markers on active TF chart
+  const markers = [];
+  if (curTF.recentITH) {
+    markers.push({ time: curTF.recentITH.time, position: 'aboveBar', color: '#ef4444', shape: 'arrowDown', text: 'ITH' });
+  }
+  if (curTF.recentITL) {
+    markers.push({ time: curTF.recentITL.time, position: 'belowBar', color: '#10b981', shape: 'arrowUp', text: 'ITL' });
+  }
+  markers.sort((a, b) => a.time - b.time);
+  try { STATE.candleSeries.setMarkers(markers); } catch(e){}
+
+  // Update Chart Legend
+  const leg = $('chartLegend');
+  if (verdict.finalSignal !== 'WAIT' && verdict.levels) {
+    leg.innerHTML = `<b style="color:${verdict.finalSignal==='BUY'?'var(--green)':'var(--red)'}">${verdict.finalSignal}</b> | Entry: <b>${fmt(verdict.levels.entry,dec)}</b> | SL: <b style="color:var(--red)">${fmt(verdict.levels.sl,dec)}</b> | TP1: <b style="color:var(--green)">${fmt(verdict.levels.tp1,dec)}</b>`;
+  } else {
+    leg.innerHTML = `<b style="color:var(--amber)">WAIT</b> | Bias: <b>${s.dailyBias}</b> | 1H Zone: <b>${telemetry.mtf['1h'].drZone}</b> | PDH: ${fmt(s.pdh,dec)} / PDL: ${fmt(s.pdl,dec)}`;
+  }
+}
+
+/* ============================================================================
+   MAIN ANALYSIS ORCHESTRATOR
+   ============================================================================ */
+async function runFullAnalysis() {
+  const btn = $('btnAnalyze');
+  const assetObj = ASSETS[STATE.asset];
+  btn.disabled = true;
+  $('analyzeText').innerHTML = `<span class="spinner"></span> SCANNING 6 TIMEFRAMES &amp; AI COUNCIL...`;
+
+  try {
+    // 1. Fetch all 6 timeframes concurrently (Top-Down: 1W -> 1D -> 4H -> 1H -> 15m -> 5m)
+    const [c1w, c1d, c4h, c1h, c15m, c5m] = await Promise.all([
+      fetchKlines(assetObj.binance, '1w', 40),
+      fetchKlines(assetObj.binance, '1d', 90),
+      fetchKlines(assetObj.binance, '4h', 120),
+      fetchKlines(assetObj.binance, '1h', 150),
+      fetchKlines(assetObj.binance, '15m', 180),
+      fetchKlines(assetObj.binance, '5m', 180)
+    ]);
+
+    STATE.candles[`${STATE.asset}_1d`] = c1d;
+    STATE.candles[`${STATE.asset}_4h`] = c4h;
+    STATE.candles[`${STATE.asset}_1h`] = c1h;
+    STATE.candles[`${STATE.asset}_15m`] = c15m;
+    STATE.candles[`${STATE.asset}_5m`] = c5m;
+
+    // Update visible chart series immediately
+    const visCandles = STATE.candles[`${STATE.asset}_${STATE.tf}`] || c15m;
+    if (STATE.candleSeries) {
+      STATE.candleSeries.setData(visCandles.map(c => ({ time: c.time, open: c.open, high: c.high, low: c.low, close: c.close })));
+      STATE.chart.timeScale().fitContent();
+    }
+
+    // 2. Run 11-Lecture Deterministic SMC Telemetry
+    const mtf = {
+      '1d': analyzeTimeframeSMC(c1d, '1D'),
+      '4h': analyzeTimeframeSMC(c4h, '4H'),
+      '1h': analyzeTimeframeSMC(c1h, '1H'),
+      '15m': analyzeTimeframeSMC(c15m, '15m'),
+      '5m': analyzeTimeframeSMC(c5m, '5m')
+    };
+    const sessions = computeSessionLevels(c1w, c1d, c15m);
+    const kz = detectKillZone(new Date());
+    const telemetry = { mtf, sessions };
+
+    // 3. Always run Local Quant 4-Specialist Council
+    const localVotes = runLocalQuantCouncil(telemetry, kz, STATE.mode);
+    const atr = mtf['15m'].atr;
+    const p = mtf['15m'].price;
+    const fallbackLevels = {
+      BUY: localVotes.find(v => v.signal === 'BUY')?.levels || { entry: p, sl: p - atr*1.5, tp1: p + atr*3, tp2: p + atr*4.5, tp3: p + atr*6, entryType: 'SMC POI' },
+      SELL: localVotes.find(v => v.signal === 'SELL')?.levels || { entry: p, sl: p + atr*1.5, tp1: p - atr*3, tp2: p - atr*4.5, tp3: p - atr*6, entryType: 'SMC POI' }
+    };
+
+    // 4. Call Configured External AIs (Equal Weight, Zero Overload)
+    const prompt = buildMasterSMCPrompt(assetObj, telemetry, kz, STATE.mode);
+    const providers = [];
+    if ((STATE.keys.gemini || '').trim().length > 6) providers.push({ id: 'gemini', name: 'Gemini 2.5', fn: () => callGemini(prompt, STATE.keys.gemini.trim()) });
+    if ((STATE.keys.claude || '').trim().length > 6) providers.push({ id: 'claude', name: 'Claude', fn: () => callClaude(prompt, STATE.keys.claude.trim()) });
+    if ((STATE.keys.openai || '').trim().length > 6) providers.push({ id: 'openai', name: 'ChatGPT', fn: () => callOpenAI(prompt, STATE.keys.openai.trim()) });
+    if ((STATE.keys.deepseek || '').trim().length > 6) providers.push({ id: 'deepseek', name: 'DeepSeek', fn: () => callDeepSeek(prompt, STATE.keys.deepseek.trim()) });
+
+    let selectedProviders = providers;
+    if (STATE.keys.loadMode === 'BALANCED_ROTATE' && providers.length > 2) {
+      const a = providers[STATE.rotateIdx % providers.length];
+      const b = providers[(STATE.rotateIdx + 1) % providers.length];
+      STATE.rotateIdx = (STATE.rotateIdx + 2) % providers.length;
+      selectedProviders = [a, b];
+    }
+
+    let externalVotes = [];
+    if (selectedProviders.length > 0) {
+      externalVotes = await Promise.all(selectedProviders.map(async pr => {
+        try {
+          return await pr.fn();
+        } catch (err) {
+          return { name: pr.name, source: 'AI', signal: 'WAIT', confidence: 0, error: true, reasoning: `API/CORS error (${err.message}). Local SMC Quant covered this slot.` };
+        }
+      }));
+    }
+
+    // Equal-Weight Council Composition:
+    // If external AIs succeeded, combine External AIs + 1 Consolidated Quant Arbiter Vote (equal weight so no single AI dominates!)
+    // If no external AIs configured, use all 4 Local SMC Specialists equally.
+    let councilVotes;
+    const okExternal = externalVotes.filter(v => !v.error);
+    if (okExternal.length > 0) {
+      const localArbiter = arbitrateCouncil(localVotes, fallbackLevels, kz, STATE.mode);
+      const quantSummaryVote = {
+        name: 'SMC Quant Engine',
+        source: 'LOCAL',
+        signal: localArbiter.finalSignal,
+        confidence: localArbiter.finalSignal === 'WAIT' ? 55 : 85,
+        reasoning: localArbiter.agreement,
+        levels: localArbiter.levels
+      };
+      councilVotes = [...externalVotes, quantSummaryVote];
+    } else {
+      councilVotes = [...localVotes, ...externalVotes];
+    }
+
+    const verdict = arbitrateCouncil(councilVotes, fallbackLevels, kz, STATE.mode);
+    const analysis = { asset: STATE.asset, telemetry, kz, councilVotes, verdict, timestamp: new Date() };
+    STATE.lastAnalysis = analysis;
+
+    renderAnalysis(analysis);
+    plotAnalysisOverlays(analysis);
+  } catch (err) {
+    $('verdictSummary').innerHTML = `<span style="color:var(--red)">Error fetching live market data: ${err.message}. Check your internet connection and tap Live refresh.</span>`;
+  } finally {
+    btn.disabled = false;
+    $('analyzeText').innerHTML = `&#x26A1; FIND TRADE SETUP (${ASSETS[STATE.asset].id})`;
+  }
+}
+
+/* ============================================================================
+   UI RENDERING
+   ============================================================================ */
+function renderAnalysis(a) {
+  const { verdict, telemetry, kz, councilVotes } = a;
+  const dec = ASSETS[a.asset].decimals;
+  const { mtf, sessions } = telemetry;
+
+  // 1. Verdict Banner
+  const cb = $('consensusBadge');
+  cb.className = `pill ${verdict.badgeClass}`;
+  cb.textContent = verdict.badge;
+
+  const sb = $('signalBadge');
+  sb.className = `signal-badge ${verdict.finalSignal==='BUY'?'sig-buy':(verdict.finalSignal==='SELL'?'sig-sell':'sig-wait')}`;
+  sb.textContent = verdict.finalSignal === 'BUY' ? '▲ BUY SETUP' : (verdict.finalSignal === 'SELL' ? '▼ SELL SETUP' : '⏸ WAIT / NO TRADE');
+
+  $('strategyLabel').textContent = verdict.strategy;
+  $('agreementLabel').textContent = verdict.agreement;
+  $('verdictSummary').textContent = verdict.summary;
+
+  if (verdict.levels && verdict.finalSignal !== 'WAIT') {
+    const L = verdict.levels;
+    const risk = Math.max(1e-9, Math.abs(L.entry - L.sl));
+    const rr = tp => (Math.abs(tp - L.entry) / risk).toFixed(1);
+    $('lvlEntry').textContent = fmt(L.entry, dec);
+    $('lvlEntryType').textContent = L.entryType || 'SMC POI';
+    $('lvlSL').textContent = fmt(L.sl, dec);
+    $('lvlSLSub').textContent = `Risk: ${fmt(risk, dec)}`;
+    $('lvlTP1').textContent = fmt(L.tp1, dec);
+    $('lvlRR1').textContent = `1 : ${rr(L.tp1)} R:R`;
+    $('lvlTP2').textContent = fmt(L.tp2, dec);
+    $('lvlRR2').textContent = `1 : ${rr(L.tp2)} R:R`;
+    $('lvlTP3').textContent = fmt(L.tp3, dec);
+    $('lvlRR3').textContent = `1 : ${rr(L.tp3)} R:R`;
+  } else {
+    ['lvlEntry','lvlSL','lvlTP1','lvlTP2','lvlTP3'].forEach(id => $(id).textContent = '--');
+    $('lvlEntryType').textContent = 'Waiting';
+    $('lvlSLSub').textContent = 'No Active Setup';
+    ['lvlRR1','lvlRR2','lvlRR3'].forEach(id => $(id).textContent = 'R:R --');
+  }
+
+  // 2. AI Council Cards
+  $('councilGrid').innerHTML = councilVotes.map(v => {
+    const cls = v.error ? 'pill-dim' : (v.signal === 'BUY' ? 'pill-green' : (v.signal === 'SELL' ? 'pill-red' : 'pill-amber'));
+    return `<div class="ai-card">
+      <div class="ai-card-head">
+        <span class="ai-name">${v.name}</span>
+        <span class="pill ${cls}">${v.error ? 'OFFLINE' : v.signal}</span>
+      </div>
+      <div class="ai-meta">${v.source === 'AI' ? 'External AI' : 'Built-in SMC'} &bull; Conf: ${v.confidence}%</div>
+      <div class="ai-reason">${v.reasoning}</div>
+    </div>`;
+  }).join('');
+
+  // 3. 4 Pillars (Top-Down)
+  const d1 = mtf['1d'], h4 = mtf['4h'], h1 = mtf['1h'], m15 = mtf['15m'], m5 = mtf['5m'];
+  const alignedCount = [d1, h4, h1, m15].filter(x => x.trend === sessions.dailyBias).length;
+
+  $('p1Score').textContent = `${alignedCount}/4 TFs`;
+  $('p1Score').className = `pill ${alignedCount >= 3 ? 'pill-green' : 'pill-amber'}`;
+  $('p1List').innerHTML = `
+    <div class="kv-row"><span class="kv-k">Daily (Main Boss)</span><span class="kv-v">${d1.trend}</span></div>
+    <div class="kv-row"><span class="kv-k">4H (Pullback/Cont.)</span><span class="kv-v">${h4.trend}</span></div>
+    <div class="kv-row"><span class="kv-k">1H (Trading Zone)</span><span class="kv-v">${h1.trend}</span></div>
+    <div class="kv-row"><span class="kv-k">15m / 5m (Execution)</span><span class="kv-v">${m15.trend} / ${m5.trend}</span></div>
+  `;
+
+  $('p2Score').textContent = sessions.dailyBias;
+  $('p2Score').className = `pill ${sessions.dailyBias==='BULLISH'?'pill-green':'pill-red'}`;
+  $('p2List').innerHTML = `
+    <div class="kv-row"><span class="kv-k">Daily Bias</span><span class="kv-v">${sessions.dailyBias}</span></div>
+    <div class="kv-row"><span class="kv-k">OHLC / OLHC</span><span class="kv-v">${sessions.olhcStatus.split('(')[0]}</span></div>
+    <div class="kv-row"><span class="kv-k">1H Dealing Range</span><span class="kv-v">${h1.drZone} (${h1.drPct.toFixed(0)}%)</span></div>
+    <div class="kv-row"><span class="kv-k">PDH / PDL</span><span class="kv-v">${fmt(sessions.pdh,dec)} / ${fmt(sessions.pdl,dec)}</span></div>
+  `;
+
+  $('p3Score').textContent = m15.lastEvent.split(' ')[0];
+  $('p3Score').className = `pill pill-cyan`;
+  $('p3List').innerHTML = `
+    <div class="kv-row"><span class="kv-k">1H ITH / ITL</span><span class="kv-v">${fmt(h1.recentITH?.price,dec)} / ${fmt(h1.recentITL?.price,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">15m Event</span><span class="kv-v">${m15.lastEvent}</span></div>
+    <div class="kv-row"><span class="kv-k">15m IDM Level</span><span class="kv-v">${fmt(m15.idmLevel,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">Displacement (15m/5m)</span><span class="kv-v">${m15.displacementBull||m5.displacementBull?'Bullish':(m15.displacementBear||m5.displacementBear?'Bearish':'Weak/None')}</span></div>
+  `;
+
+  const activeBlock = m15.blocks[m15.blocks.length - 1] || h1.blocks[h1.blocks.length - 1];
+  $('p4Score').textContent = activeBlock ? activeBlock.kind.split(' ')[0] : 'POI';
+  $('p4Score').className = `pill pill-blue`;
+  $('p4List').innerHTML = `
+    <div class="kv-row"><span class="kv-k">15m Sweep</span><span class="kv-v">${m15.sweepEvent || sessions.asianSweep}</span></div>
+    <div class="kv-row"><span class="kv-k">Internal EQH / EQL</span><span class="kv-v">${fmt(m15.eqh,dec)} / ${fmt(m15.eql,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">Active OB (15m)</span><span class="kv-v">${fmt((sessions.dailyBias==='BULLISH'?m15.bullOBs[m15.bullOBs.length-1]?.top:m15.bearOBs[m15.bearOBs.length-1]?.bottom),dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">Advanced Block</span><span class="kv-v">${activeBlock ? `${activeBlock.kind} (${fmt(activeBlock.mt,dec)})` : 'Standard OB/FVG'}</span></div>
+  `;
+
+  // 4. Kill Zone, Asian 3:30-8:00, CBDR & OTE Tab
+  $('kzList').innerHTML = `
+    <div class="kv-row"><span class="kv-k">Current Session</span><span class="kv-v">${kz.name}</span></div>
+    <div class="kv-row"><span class="kv-k">Active Strategy</span><span class="kv-v">${kz.strategy}</span></div>
+    <div class="kv-row"><span class="kv-k">Asian High / Low</span><span class="kv-v">${fmt(sessions.asianHigh,dec)} / ${fmt(sessions.asianLow,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">Asian 3:30–8:00 Zone</span><span class="kv-v">${fmt(sessions.preAsianHigh,dec)} / ${fmt(sessions.preAsianLow,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">Judas / Asian Sweep</span><span class="kv-v">${sessions.asianSweep}</span></div>
+  `;
+
+  const ote = sessions.dailyBias === 'BULLISH' ? m15.oteBull : m15.oteBear;
+  $('cbdrList').innerHTML = `
+    <div class="kv-row"><span class="kv-k">CBDR (14:00–20:00 NY)</span><span class="kv-v">${fmt(sessions.cbdrHigh,dec)} / ${fmt(sessions.cbdrLow,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">CBDR +SD1 / +SD2</span><span class="kv-v">${fmt(sessions.cbdrSD?.up1,dec)} / ${fmt(sessions.cbdrSD?.up2,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">CBDR -SD1 / -SD2</span><span class="kv-v">${fmt(sessions.cbdrSD?.dn1,dec)} / ${fmt(sessions.cbdrSD?.dn2,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">OTE 0.618 / 0.705 / 0.79</span><span class="kv-v">${fmt(ote.fib618,dec)} / ${fmt(ote.fib705,dec)} / ${fmt(ote.fib79,dec)}</span></div>
+    <div class="kv-row"><span class="kv-k">OTE Fib Target (-0.27)</span><span class="kv-v">${fmt(ote.t27,dec)}</span></div>
+  `;
+
+  // 5. 3 B's Narrative Tab (Lecture 10)
+  const dolTarget = sessions.dailyBias === 'BULLISH'
+    ? `PDH (${fmt(sessions.pdh,dec)}) -> PWH (${fmt(sessions.pwh,dec)}) & 4H ITH (${fmt(h4.recentITH?.price,dec)})`
+    : `PDL (${fmt(sessions.pdl,dec)}) -> PWL (${fmt(sessions.pwl,dec)}) & 4H ITL (${fmt(h4.recentITL?.price,dec)})`;
+
+  $('narrativeBox').innerHTML = `
+    <div class="b-item"><b>B1 (Based on Recent Action &amp; Current Framework):</b> ${sessions.dailyBiasReason}. On 15m, ${m15.lastEvent}${m15.sweepEvent ? ` with ${m15.sweepEvent}` : ''}. ${sessions.olhcStatus}.</div>
+    <div class="b-item"><b>B2 (Based on Framework -> Next Draw on Liquidity):</b> Opposing ERL targets are <b>${dolTarget}</b>. Internal liquidity rests at EQH ${fmt(m15.eqh,dec)} / EQL ${fmt(m15.eql,dec)}.</div>
+    <div class="b-item"><b>B3 (Based on Dealing Range -> Premium / Discount):</b> 1H price is currently at <b>${h1.drPct.toFixed(1)}% (${h1.drZone})</b> of Dealing Range [${fmt(h1.drLow,dec)} – ${fmt(h1.drHigh,dec)}]. Rule: Only Buy in Discount (&lt;50%) and Sell in Premium (&gt;50%).</div>
+    <div class="b-item"><b>Invalidation Rule (Lecture 8 &amp; 11):</b> If 1H ${sessions.dailyBias==='BULLISH' ? `ITL (${fmt(h1.recentITL?.price,dec)})` : `ITH (${fmt(h1.recentITH?.price,dec)})`} breaks with a candle body close, current bias is INVALID — step back and reassess!</div>
+  `;
+}
+
+/* ============================================================================
+   EVENT LISTENERS & INIT
+   ============================================================================ */
+document.querySelectorAll('.asset-card').forEach(card => {
+  card.addEventListener('click', async () => {
+    document.querySelectorAll('.asset-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    STATE.asset = card.dataset.asset;
+    $('analyzeText').innerHTML = `&#x26A1; FIND TRADE SETUP (${STATE.asset})`;
+    clearPriceLines();
+    await loadChartData(STATE.asset, STATE.tf);
+  });
+});
+
+document.querySelectorAll('.tf-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    STATE.tf = btn.dataset.tf;
+    await loadChartData(STATE.asset, STATE.tf);
+  });
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    STATE.mode = btn.dataset.mode;
+    if (STATE.lastAnalysis && STATE.lastAnalysis.asset === STATE.asset) runFullAnalysis();
+  });
+});
+
+document.querySelectorAll('.ov-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const k = chip.dataset.ov;
+    STATE.overlays[k] = !STATE.overlays[k];
+    chip.classList.toggle('on', STATE.overlays[k]);
+    if (STATE.lastAnalysis && STATE.lastAnalysis.asset === STATE.asset) {
+      plotAnalysisOverlays(STATE.lastAnalysis);
+    }
+  });
+});
+
+document.querySelectorAll('.sub-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    $(`tab-${tab.dataset.tab}`).classList.add('active');
+  });
+});
+
+$('btnAnalyze').addEventListener('click', runFullAnalysis);
+$('btnRefresh').addEventListener('click', async () => {
+  await refreshTickers();
+  await loadChartData(STATE.asset, STATE.tf);
+});
+
+$('btnSettings').addEventListener('click', () => $('settingsModal').classList.add('open'));
+$('btnCloseSettings').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+$('settingsModal').addEventListener('click', e => { if (e.target.id === 'settingsModal') $('settingsModal').classList.remove('open'); });
+$('btnSaveSettings').addEventListener('click', () => {
+  STATE.keys.gemini = $('keyGemini').value.trim();
+  STATE.keys.claude = $('keyClaude').value.trim();
+  STATE.keys.openai = $('keyOpenAI').value.trim();
+  STATE.keys.deepseek = $('keyDeepSeek').value.trim();
+  STATE.keys.loadMode = $('aiLoadMode').value;
+  STATE.keys.corsProxy = $('corsProxy').value.trim();
+  localStorage.setItem('smc_ai_council_v1', JSON.stringify(STATE.keys));
+  updateKeyCount();
+  $('settingsModal').classList.remove('open');
+});
+
+window.addEventListener('DOMContentLoaded', async () => {
+  loadSettings();
+  tickClocks();
+  setInterval(tickClocks, 1000);
+  initChart();
+  await refreshTickers();
+  await loadChartData(STATE.asset, STATE.tf);
+  setInterval(refreshTickers, 20000);
+});
+</script>
+</body>
+</html>
